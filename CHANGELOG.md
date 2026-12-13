@@ -1,5 +1,57 @@
 # Luciq Android SDK Changelog
 
+## 19.18.0 (December 13, 2026)
+
+### New Features
+
+- Adds `Luciq.Builder.setReproStepsMode(mode)` to set one repro steps mode for every report type from app launch, and `Luciq.setReproStepsMode(mode)` to change it at runtime: `ReproMode.Disable`, `ReproMode.EnableWithNoScreenshots` or `ReproMode.EnableWithScreenshots`. Only `ReproMode.EnableWithScreenshots` captures screenshots with the steps, and it does so for every report type, crash reports included. `ReproMode.Disable` also turns user steps off, and the other modes turn them on. Whichever of `setReproStepsMode` and `setTrackingUserStepsState` is called last applies.
+
+### Enhancements
+
+- Adds `Luciq.Builder.setLocale(Locale)` to start the SDK in a given locale instead of the device locale. It works like calling `Luciq.setLocale(Locale)` right after `build()`, so the first screen and the first request for localized content already use the locale.
+- Adds `BugReporting.show()` to open the bug reporting prompt. It replaces the deprecated `Luciq.show()`.
+- Improves the Luciq Gradle plugin's build time and compatibility with other bytecode-instrumenting plugins: it no longer recomputes stack frames for every method of classes other plugins instrument, and it registers no bytecode transform when none of its switches are on.
+
+### Bug Fixes
+
+- Fixes WebView tracking missing pages loaded through a WebView subclass, including subclasses inside third-party libraries. Update both the Luciq SDK and the Luciq Gradle plugin to 19.18.0 to get the fix.
+- Fixes fatal-hang attachment files staying on disk after their fatal hang was removed by the storage limit.
+- Fixes APM app flows started while the SDK was still initializing being dropped. Ended flows of a launch that have no APM session are now reported in the launch's next APM session instead of being discarded.
+- Fixes the SDK downloading the app's Google Play page on every session start, even when Surveys is turned off. The check now runs only when Surveys is on, and at most once per app launch.
+- Fixes an activity leak through the keyboard listener, where a destroyed activity stayed in memory while the SDK's background queue was busy, including when the SDK was disabled.
+- Fixes `HttpURLConnection` requests being recorded in APM without an HTTP method when the app does not call `setRequestMethod()`. They are now recorded as `GET`, or as `POST` when `doOutput` is set.
+- Fixes APM custom spans that had not been sent yet being deleted when APM was enabled, including through `APM.setEnabled(true)`. They are now deleted only when APM or custom spans is turned off.
+- Fixes an automatic survey that could be shown twice, or dropped, when the app returns to the foreground, and a rare hang when a session ends while a survey trigger is being handled.
+
+### Behavior Changes
+
+- `Luciq.Builder.setTrackingUserStepsState(null)` is now ignored, so it keeps the state set before it.
+- The welcome message is now off by default.
+
+### Deprecations
+
+- Deprecates `Luciq.setReproConfigurations`, `Luciq.setTrackingUserStepsState` and their `Luciq.Builder` versions. Use `Luciq.setReproStepsMode` instead, or `Luciq.Builder.setReproStepsMode` for the Builder versions. They will be removed in an upcoming major release. Turning user steps tracking off keeps user steps out of bug reports, crash reports and Session Replay, but does not turn off Session Replay frames.
+- Deprecates both `BugReporting.addUserConsent` overloads with no replacement. They will be removed in an upcoming major release.
+- Deprecates `Luciq.getUserData()`, `Luciq.getUserEmail()`, `Luciq.getUserAttribute(String)`, `Luciq.getAllUserAttributes()`, `Luciq.getFirstRunAt()` and `Luciq.isAppOnForeground()` with no replacement; they will be removed in an upcoming major release. Keep your own copy of the values you pass to `Luciq.setUserData`, `Luciq.identifyUser` and `Luciq.setUserAttribute`, record your app's own first-run time, and observe `ProcessLifecycleOwner` for foreground state.
+- Deprecates `Surveys.getUsageExceeded` with no replacement; it will be removed in an upcoming major release.
+- Deprecates `CrashReporting.getFingerprintObject(String)` with no replacement; it will be removed in an upcoming major release.
+- Deprecates `Luciq.show()`. Use `BugReporting.show()` instead. It will be removed in an upcoming major release.
+- Deprecates `Luciq.Builder.setInvocationEvents(...)`. Use `BugReporting.setInvocationEvents(...)` instead, called after `Luciq.Builder.build()`. It will be removed in an upcoming major release.
+- Deprecates `BugReporting.getUsageExceeded` with no replacement. It will be removed in an upcoming major release.
+- Deprecates the welcome message APIs with no replacement. They will be removed in an upcoming major release. This includes `Luciq.setWelcomeMessageState`, `Luciq.showWelcomeMessage`, `BugReporting.setWelcomeMessageState(int)` and `BugReporting.showWelcomeMessage(int)`.
+- Deprecates `Luciq.setRenderAwareScreenshotCapturingEnabled(boolean)` with no replacement. It will be removed in an upcoming major release. Render-aware will be the default in that release.
+- Deprecates `SessionReplay.setNetworkLogsEnabled` and `SessionReplay.setLuciqLogsEnabled` with no replacement; they will be removed in an upcoming major release.
+- Deprecates `SessionReplay.setUserStepsEnabled`. Use `Luciq.setReproStepsMode` instead, which sets user steps for the whole SDK rather than for Session Replay alone. It will be removed in an upcoming major release.
+- Deprecates `SessionReplay.setSyncCallback` with no replacement; it will be removed in an upcoming major release.
+
+### Dependencies
+
+- `luciq-bug` now depends on `luciq-design-system` and AndroidX `recyclerview`.
+
+### Notes
+
+- After `Luciq.disable()` then `Luciq.enable()`, set your runtime settings and callbacks again: product states, private views and masking, callbacks and handlers, and versions.
+
 ## 19.17.0 (November 26, 2026)
 
 ### New Features

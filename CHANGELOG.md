@@ -1,5 +1,11 @@
 # Luciq Android SDK Changelog
 
+## 19.18.1 (December 17, 2026)
+
+### Bug Fixes
+
+- Fixes ANRs and out-of-memory errors that could occur when the SDK uploaded a cached crash report larger than 150 KB, such as a large React Native JavaScript error.
+
 ## 19.18.0 (December 13, 2026)
 
 ### New Features
